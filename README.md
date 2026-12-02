@@ -1,4 +1,4 @@
-﻿# Hệ thống nhúng nhà thông minh
+﻿# Hệ thống nhúng nhà thông minh.
 
 [Mô phỏng Proteus](./SmartHome_Nhom_1_HTN.pdsprj)  |  [Báo cáo đồ án](./docs/smart-home-docs.docx)
 
