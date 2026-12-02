@@ -1,0 +1,13 @@
+# Proteus
+*.pdsprj.*.workspace
+Project Backups/
+
+# Tệp tạm của Word
+~$*.docx
+
+# Keil C51
+/firmware/*/build/
+/firmware/*.uvopt
+/firmware/*.uvgui.*
+/firmware/*.uvguix.*
+/firmware/*.bak
