@@ -1,0 +1,167 @@
+
+==================================================
+HUONG DAN NOI DAY HE THONG 2 AT89C52
+==================================================
+
+I. LINH KIEN CAN SU DUNG
+
+1. 02 vi dieu khien AT89C52.
+2. 02 IC 74HC595.
+3. 01 LCD 16x2.
+4. 04 nut nhan.
+5. 13 LED.
+6. 13 dien tro 330 Ohm cho LED.
+7. 04 dien tro 10K cho nut nhan.
+8. 02 thach anh 11.0592 MHz.
+9. Tu dien 33pF cho mach dao dong.
+10. Nguon 5V DC.
+11. Day noi va mach reset.
+
+==================================================
+II. NOI DAY CHIP MASTER
+==================================================
+
+1. LCD 16x2
+
+LCD          AT89C52 MASTER
+--------------------------------
+RS           P2.0
+EN           P2.1
+D4           P2.4
+D5           P2.5
+D6           P2.6
+D7           P2.7
+RW           GND
+VSS          GND
+VDD          +5V
+V0           Chân giữa biến trở 10K
+
+Hai chân ngoài biến trở 10K:
+- Một chân nối +5V.
+- Một chân nối GND.
+
+2. BON NUT NHAN
+
+Nut nhan       AT89C52 MASTER
+--------------------------------
+UP             P3.2
+DOWN           P3.3
+YES            P3.4
+NO             P3.5
+
+Cach noi moi nut:
+- Mot dau nut nhan noi GND.
+- Dau con lai noi vao chan vi dieu khien.
+- Moi chan nut nhan co dien tro keo len 10K den +5V.
+
+3. IC 74HC595 MASTER
+
+74HC595        AT89C52 MASTER
+--------------------------------
+DS (14)        P1.0
+SH_CP (11)     P1.1
+ST_CP (12)     P1.2
+OE (13)        GND
+MR (10)        +5V
+VCC (16)       +5V
+GND (8)        GND
+
+Ngo ra:
+- Q0 -> LED 01
+- Q1 -> LED 02
+- Q2 -> LED 03
+- Q3 -> LED 04
+- Q4 -> LED 05
+
+Moi LED phai co dien tro han dong 330 Ohm.
+
+==================================================
+III. NOI DAY CHIP SLAVE
+==================================================
+
+1. IC 74HC595 SLAVE
+
+74HC595        AT89C52 SLAVE
+--------------------------------
+DS (14)        P1.0
+SH_CP (11)     P1.1
+ST_CP (12)     P1.2
+OE (13)        GND
+MR (10)        +5V
+VCC (16)       +5V
+GND (8)        GND
+
+Ngo ra:
+- Q0 -> LED 06
+- Q1 -> LED 07
+- Q2 -> LED 08
+- Q3 -> LED 09
+- Q4 -> LED 10
+- Q5 -> LED 11
+- Q6 -> LED 12
+- Q7 -> LED 13
+
+Moi LED phai co dien tro han dong 330 Ohm.
+
+==================================================
+IV. NOI UART GIUA HAI CHIP
+==================================================
+
+MASTER                    SLAVE
+--------------------------------
+P3.1 (TXD)  ------------> P3.0 (RXD)
+P3.0 (RXD)  <------------ P3.1 (TXD)
+
+Hai chip phai noi chung GND.
+
+UART:
+- Baud rate: 9600
+- Data bits: 8
+- Parity: None
+- Stop bits: 1
+
+==================================================
+V. THACH ANH VA RESET
+==================================================
+
+Moi AT89C52:
+
+- XTAL1 va XTAL2 noi voi thach anh 11.0592 MHz.
+- Moi dau thach anh noi mot tu 33pF xuong GND.
+- Chan EA noi +5V de su dung bo nho chuong trinh noi.
+- Chan RST su dung mach reset RC.
+- VCC noi +5V.
+- GND noi GND.
+
+==================================================
+VI. NGUYEN TAC HOAT DONG
+==================================================
+
+1. Master hien thi LED dang duoc chon tren LCD.
+2. UP: Tang ma LED.
+3. DOWN: Giam ma LED.
+4. YES: Bat LED.
+5. NO: Tat LED.
+
+LED 01 den LED 05:
+- Master dieu khien truc tiep qua 74HC595.
+
+LED 06 den LED 13:
+- Master gui lenh qua UART.
+- Slave nhan lenh va dieu khien 74HC595.
+- Slave gui ACK xac nhan ve Master.
+
+==================================================
+VII. LUU Y
+==================================================
+
+1. Hai chip phai dung chung GND.
+2. Khong noi truc tiep LED vao chan UART.
+3. Moi LED can co dien tro han dong.
+4. Khong cap dien ap 5V vao chan UART tu mot nguon
+   khac co muc dien ap khong phu hop.
+5. Neu thay LED bang relay, motor hoac thiet bi cong
+   suat, phai su dung mach driver phu hop.
+6. Kiem tra dung thu tu chan IC 74HC595 truoc khi
+   cap nguon.
+==================================================
