@@ -1,49 +1,34 @@
-﻿# Hệ thống nhúng nhà thông minh.
+# Smart Home Embedded System
 
-[Mô phỏng Proteus](./SmartHome_Nhom_1_HTN.pdsprj)  |  [Báo cáo đồ án](./docs/smart-home-docs.docx)
+[Mô phỏng Proteus](./SmartHome_Nhom_1_HTN.pdsprj) · [Báo cáo](./docs/smart-home-docs.docx)
 
-## Từ cửa ra vào đến phòng khách
+Đồ án mô phỏng nhà thông minh trên Proteus dùng hai AT89C52. U1 xử lý mật khẩu, chuyển chế độ ở nhà/đi vắng, cảm biến chuyển động và ánh sáng, cửa, rèm và đèn. U2 đọc nhiệt độ và khí gas, hiển thị nhiệt độ, điều khiển quạt, máy lạnh và xuất thông báo cảnh báo qua cổng nối tiếp.
 
-Khi chủ nhà nhập đúng mật khẩu, cửa chính mở, màn hình ở cửa hiện lời chào và đèn hành lang sáng trong 5 giây. Đó là một trong những tình huống nhóm mô phỏng trong đồ án môn Hệ thống nhúng. Thiết kế dùng hai vi điều khiển AT89C52 để kết nối bàn phím, màn hình và các cảm biến với thiết bị trong nhà.
+This Proteus smart home project uses two AT89C52 controllers. U1 handles access control, home/away mode, motion and light sensors, the door, curtains, and lights. U2 handles temperature and gas sensing, temperature display, cooling, and serial alert messages.
 
-| Tình huống | Phản hồi của ngôi nhà |
-| --- | --- |
-| Về đến cửa | Mật khẩu đúng sẽ mở cửa. Nếu nhập sai, cửa vẫn khóa, loa phát âm báo và đèn cảnh báo nhấp nháy. |
-| Sinh hoạt trong phòng | Đèn bật khi phát hiện chuyển động và tắt sau một lúc phòng vắng. Khi có người ở nhà, rèm mở lúc trời sáng và đóng khi trời tối. |
-| Phòng nóng dần | Trên 35 °C, quạt thứ nhất chạy. Từ 38 °C, cả hai quạt chạy. Từ 40 °C, máy lạnh bật và hai quạt tắt. Có thể xem nhiệt độ tại cửa hoặc trong phòng khách. |
-| Muốn tự điều khiển | Người dùng có thể dùng nút riêng hoặc chọn thiết bị trên màn hình ở cửa để bật đèn, tắt quạt hay đóng mở cửa. Màn hình cập nhật trạng thái sau mỗi thao tác. |
-| Rời nhà | Chế độ **Đi vắng** tắt đèn sinh hoạt. Nếu phát hiện chuyển động, hệ thống hú còi, nháy đèn và gửi tin nhắn cho chủ nhà. |
-| Có rò rỉ khí đốt hoặc quá nhiệt | Khi cảm biến báo rò rỉ khí đốt hoặc nhiệt độ vượt 60 °C, hệ thống kích hoạt thông gió, còi, đèn cảnh báo và tin nhắn. |
+## Mã nguồn và cách chạy · Source and setup
 
-## Luồng điều khiển
+| Cấu hình Keil | Mã nguồn đang dùng | HEX sau khi build |
+| --- | --- | --- |
+| U1 | [Master.c](./firmware/u1/Master.c) | firmware/u1/build/master.hex |
+| U2 | [Slave.c](./firmware/u2/Slave.c) | firmware/u2/build/slave.hex |
 
-~~~mermaid
-flowchart LR
-    A["Bàn phím và nút nhấn"] --> U1["AT89C52 · U1"]
-    U1 <-->|UART| U2["AT89C52 · U2"]
-    U1 --> B["LCD, cửa, rèm và đèn"]
-    C["Nhiệt độ và khí đốt"] --> U2
-    U2 --> D["Làm mát và cảnh báo"]
-~~~
+Dự án Keil có hai cấu hình riêng. U1 chỉ biên dịch `Master.c`; U2 chỉ biên dịch `Slave.c`.
 
-Hai bộ điều khiển trao đổi lệnh và trạng thái qua UART. Ví dụ, khi chủ nhà chọn bật quạt ở cửa, U1 gửi lệnh cho U2. U2 điều khiển quạt và gửi trạng thái về để U1 cập nhật màn hình.
+1. Mở [SmartHome.uvproj](./firmware/SmartHome.uvproj) bằng Keil C51.
+2. Chọn U1, nhấn F7. Chọn U2, nhấn F7.
+3. Kiểm tra cả hai lần build đều báo `0 Error(s)`. Keil tạo HEX trong hai thư mục `build/` ở bảng trên.
+4. Mở mạch Proteus ở liên kết đầu trang. Program File của U1 là `firmware/u1/build/master.hex`, U2 là `firmware/u2/build/slave.hex`. Xung nhịp của cả hai là 11,0592 MHz.
+5. Nhấn Run để chạy mô phỏng. Sau mỗi lần sửa code, dừng Proteus, build lại cấu hình tương ứng rồi chạy lại mô phỏng.
 
-## Phân công hai vi điều khiển
+Thư mục `build/` được Git bỏ qua. Khi tải repo về máy mới, hãy build cả U1 và U2 trước khi chạy Proteus.
 
-Nhóm chia các chức năng của ngôi nhà cho hai vi điều khiển theo báo cáo chính. Mỗi thư mục bên dưới chứa mã C cho một vi điều khiển và thư mục `build/` chứa tệp HEX để nạp cho vi điều khiển đó trong Proteus.
+Open the Keil project and build U1 and U2 separately. Proteus loads `firmware/u1/build/master.hex` for U1 and `firmware/u2/build/slave.hex` for U2, both at 11.0592 MHz. Stop the simulation before rebuilding a controller, then run it again. Build both targets after cloning the repository because Git ignores the generated `build/` directories.
 
-| Mã nguồn | Chức năng theo thiết kế |
-| --- | --- |
-| [U1](./firmware/u1/main.c) | Nhận mật khẩu và thao tác nút nhấn, hiển thị lời chào và trình đơn trên LCD, điều khiển cửa, rèm và đèn. Khi mở cửa đúng mật khẩu, đèn hành lang sáng 5 giây. |
-| [U2](./firmware/u2/main.c) | Đọc nhiệt độ và khí đốt, hiển thị nhiệt độ trên LED 7 đoạn, điều khiển quạt và máy lạnh, gửi tin nhắn cảnh báo. |
+## Trạng thái cần kiểm tra · Verification status
 
-**Khi vẽ mạch:** Tài liệu bổ sung giao đèn và rèm cho U2. Nhóm chọn cách phân công trong báo cáo chính, vì vậy các chân điều khiển đèn và rèm thuộc U1.
+Mã C đã có xử lý thiết bị. Ngưỡng làm mát được đồng bộ theo yêu cầu: trên 35 °C và dưới 40 °C bật quạt, từ 40 °C bật máy lạnh và tắt quạt. Điều khiển này hoạt động khi hệ thống đã mở khóa và không có cảnh báo gas.
 
-**Tiến độ** — Đã biên dịch được cả hai tệp HEX. Hai chương trình hiện chỉ chạy vòng lặp chờ. Các chức năng trong bảng còn cần được lập trình và thử trên Proteus.
+Mô phỏng đã khởi chạy được sau khi chọn HEX trong `firmware`. Cần kiểm tra từng chức năng gồm mật khẩu đúng/sai, thời gian sáng đèn hành lang, rèm, chế độ đi vắng, cảm biến nhiệt độ và cảnh báo gas. Mã Slave hiện xuất chuỗi thông báo tới cổng nối tiếp. Chức năng gửi SMS thực tế, cảnh báo nhiệt độ trên 60 °C, điều khiển quạt thứ hai và menu điều khiển thiết bị cần được đối chiếu thêm với mạch và báo cáo.
 
-## Khởi động dự án
-
-1. Mở [mạch Proteus](./SmartHome_Nhom_1_HTN.pdsprj). Vẽ khối nguồn, mạch đặt lại và thạch anh cho hai AT89C52 trước. Đặt xung nhịp của mỗi vi điều khiển là **11,0592 MHz** theo báo cáo. Với UART, nối TXD (P3.1) của mỗi vi điều khiển sang RXD (P3.0) của vi điều khiển kia và dùng chung GND.
-2. Ghi lại các chân đã nối cho từng ngoại vi. Có thể vẽ và thử từng khối, chẳng hạn bàn phím và LCD trên U1, rồi cảm biến nhiệt độ trên U2.
-3. Mở [dự án Keil C51](./firmware/SmartHome.uvproj) trong µVision. Chọn cấu hình **U1** để biên dịch [chương trình U1](./firmware/u1/main.c), rồi chọn **U2** để biên dịch [chương trình U2](./firmware/u2/main.c). Nhấn **F7** sau mỗi lần chọn.
-4. Trong Proteus, mở thuộc tính từng vi điều khiển và chọn tệp chương trình tương ứng trong mục **Program File**: `firmware/u1/build/u1.hex` cho U1, `firmware/u2/build/u2.hex` cho U2. Hai chương trình ban đầu chỉ chạy vòng lặp chờ. Bổ sung xử lý ngoại vi sau khi chốt chân của từng khối.
+The firmware contains device logic. Cooling runs after unlocking, with the fan above 35 °C and below 40 °C and air conditioning from 40 °C. The simulation starts with the HEX files in `firmware`; individual features still need verification. Serial messages are implemented. Actual SMS delivery, the over-60 °C alarm, a second fan, and the device-control menu require further review against the circuit and report.
