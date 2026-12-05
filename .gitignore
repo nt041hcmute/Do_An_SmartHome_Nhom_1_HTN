@@ -6,7 +6,8 @@ Project Backups/
 ~$*.docx
 
 # Keil C51
-/firmware/*/build/
+/firmware/*/build/*
+!/firmware/*/build/*.hex
 /firmware/*.uvopt
 /firmware/*.uvgui.*
 /firmware/*.uvguix.*

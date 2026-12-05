@@ -21,9 +21,9 @@ Dự án Keil có hai cấu hình riêng. U1 chỉ biên dịch `Master.c`; U2 c
 4. Mở mạch Proteus ở liên kết đầu trang. Program File của U1 là `firmware/u1/build/master.hex`, U2 là `firmware/u2/build/slave.hex`. Xung nhịp của cả hai là 11,0592 MHz.
 5. Nhấn Run để chạy mô phỏng. Sau mỗi lần sửa code, dừng Proteus, build lại cấu hình tương ứng rồi chạy lại mô phỏng.
 
-Thư mục `build/` được Git bỏ qua. Khi tải repo về máy mới, hãy build cả U1 và U2 trước khi chạy Proteus.
+Hai tệp HEX trong `build/` được lưu trên Git để có thể chạy Proteus ngay sau khi tải repo. Sau khi sửa mã C, hãy build lại cấu hình tương ứng và đưa tệp HEX mới vào cùng commit với mã nguồn.
 
-Open the Keil project and build U1 and U2 separately. Proteus loads `firmware/u1/build/master.hex` for U1 and `firmware/u2/build/slave.hex` for U2, both at 11.0592 MHz. Stop the simulation before rebuilding a controller, then run it again. Build both targets after cloning the repository because Git ignores the generated `build/` directories.
+The two HEX files in `build/` are tracked in Git so Proteus can run after cloning. Proteus loads `firmware/u1/build/master.hex` for U1 and `firmware/u2/build/slave.hex` for U2, both at 11.0592 MHz. After editing C code, stop the simulation, rebuild the corresponding target in Keil, and run the simulation again. Include the updated HEX file in the same commit as its source changes.
 
 ## Trạng thái cần kiểm tra · Verification status
 
