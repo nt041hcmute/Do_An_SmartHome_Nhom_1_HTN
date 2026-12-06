@@ -74,7 +74,7 @@ void UART_SendString(char *s) {
 // --- UART MEM GUI PHAN HOI TU P3.7 (U2_TX) VE P3.0 CUA U1 (9600 BPS) ---
 void Delay_Bit_9600(void) {
     unsigned char i;
-    for (i = 0; i < 45; i++); // Can chinh tre ~104us tai 11.0592 MHz
+    for (i = 0; i < 20; i++); // Can chinh tre ~104us tai 11.0592 MHz
 }
 
 void U2_SendToMaster(unsigned char dat) {
@@ -86,6 +86,7 @@ void U2_SendToMaster(unsigned char dat) {
         Delay_Bit_9600();
     }
     U2_TX = 1;              // Stop bit
+    Delay_Bit_9600();
     Delay_Bit_9600();
 }
 
@@ -183,7 +184,7 @@ void CapNhat_LCD1(void) {
     if (nhiet_do >= 100) LCD_Char((nhiet_do / 100) + '0');
     LCD_Char(((nhiet_do / 10) % 10) + '0');
     LCD_Char((nhiet_do % 10) + '0');
-    LCD_Char(0xDF); // Ky hieu do (°)
+    LCD_Char(0xDF); // Ky hieu do (ï¿½)
     LCD_String("C  ");
 
     LCD_GotoXY(0, 1);
@@ -265,14 +266,14 @@ void main(void) {
             nhiet_do = Doc_NhietDo_LM35();
 
             if (he_thong_mo && !da_bao_gas) {
-                if (nhiet_do >= 40) {
-                    FAN1_IN = 0; // Tu 40 do: Tat quat
+                if (nhiet_do > 37) {
+                    FAN1_IN = 0; // Tren 37 do: Tat quat
                     RL_AC   = 1; // Bat May lanh
-                } else if (nhiet_do > 35) {
-                    RL_AC   = 0; // Tren 35 va duoi 40 do: Tat May lanh
+                } else if (nhiet_do >= 30) {
+                    RL_AC   = 0; // Tu 30 den 37 do: Tat May lanh
                     FAN1_IN = 1; // Bat Quat F1
                 } else {
-                    FAN1_IN = 0; // Tu 35 do tro xuong: Tat ca hai
+                    FAN1_IN = 0; // Duoi 30 do: Tat ca hai
                     RL_AC   = 0;
                 }
             } else {

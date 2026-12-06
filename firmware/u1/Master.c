@@ -286,6 +286,9 @@ void main(void) {
             if (!che_do_home && cua_dang_mo) {
                 DieuKhien_Cua(0);
             }
+            if (rem_dang_mo) {
+                DieuKhien_Rem(0);
+            }
             HienThi_ManHinhChinh();
         }
 
